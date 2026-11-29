@@ -1,6 +1,6 @@
 # R1 — Which zkVM?
 
-**Status** Candidate survey and verified constraints. Backend decision open.
+**Status** Candidate survey, verified constraints and SP1 PLONK fixture measurements. Backend decision open.
 **Spec:** `../../phase-2/SPEC.md` §5 R1 (question, method, data to collect)
 **Answers:** the zkVM choice every other item builds on; Q-5 (who runs provers); the S3 condition (prover on commodity hardware or an open prover network)
 
@@ -26,9 +26,9 @@ The reviewed go-zenon and zeno-executor branches implement the Phase 1 attestati
 
 ## Constraints
 
-1. **Final proof must be a pairing SNARK or similar, not a raw STARK.** Proof plus commitment must fit `MaxOnChainCommitmentSize` = 15 KiB inside a 16 KiB account-block (`vm/constants/settlement.go:7`, `vm/constants/plasma.go:42`). Raw STARK proofs are far larger: RISC Zero's succinct receipt is ~200 kB ([RISC Zero recursion docs](https://dev.risczero.com/api/recursion)) and OpenVM 2.0's STARK is under 300 kB ([Axiom blog, 2026-07-10](https://axiom.xyz/blog/openvm-2-production)). Only a wrapped proof fits, for example SP1's Groth16 (~260 B) or PLONK (~868 B) ([SP1 proof types](https://docs.succinct.xyz/docs/sp1/generating-proofs/proof-types)).
+1. **The final proof must fit the Settlement caps.** Proof plus commitment must fit `MaxOnChainCommitmentSize` = 15 KiB inside a 16 KiB account-block (`vm/constants/settlement.go:7`, `vm/constants/plasma.go:42`). RISC Zero's succinct receipt is about 200 kB and OpenVM 2.0's STARK is under 300 kB. A pairing SNARK fits the sizing model. Succinct estimates about 260 B for Groth16, and R4 measured 964 B for a wrapped SP1 v6.1.0 PLONK proof. [RISC Zero recursion docs](https://dev.risczero.com/api/recursion), [OpenVM 2.0](https://axiom.xyz/blog/openvm-2-production), [SP1 proof types](https://docs.succinct.xyz/docs/sp1/generating-proofs/proof-types), [R4](R4-onchain-snark-verify.md#published-proof-measurement)
 2. **Verification runs in Go on each go-zenon node.** Qualify a bounded, deterministic, pure-Go adapter and measure decode and pairing work. Admission includes ABI data plasma and a separately calibrated verifier component. [R4](R4-onchain-snark-verify.md)
-3. **Toolchain and dependency baseline.** SP1 v6.10.0's Go module uses Go 1.24.0, a `p4u/gnark` replacement and a specific crypto dependency. Compare it to upstream v0.14.0 on the same native proof and statement before selecting a dependency. [SP1 Go module](https://raw.githubusercontent.com/succinctlabs/sp1/v6.10.0/crates/recursion/gnark-ffi/go/go.mod), [R4](R4-onchain-snark-verify.md)
+3. **Toolchain and dependency baseline.** SP1 v6.10.0's Go module declares Go 1.24.0, a `p4u/gnark` replacement and a specific crypto dependency. R4 verified the same v6.1.0 PLONK proof and five-field statement in that configuration and in upstream gnark v0.14.0 with its crypto dependency. Both tests ran on Go 1.25.14. Qualify the node toolchain and Settlement adapter before selecting a dependency. [SP1 Go module](https://raw.githubusercontent.com/succinctlabs/sp1/v6.10.0/crates/recursion/gnark-ffi/go/go.mod), [R4](R4-onchain-snark-verify.md)
 4. **SHA3-256 must be fast in the guest.** Every STF commitment hashes with SHA3-256 (Current state item 3). A zkVM whose Keccak precompile exposes only a fixed Keccak-256 digest, rather than the raw Keccak-f[1600] permutation, cannot accelerate SHA3-256 without a separate code path. The hash is frozen once `StateRootSpork` activates (`common/trie/hash.go:8-10`), so changing it is a Q-3 decision, not a zkVM detail.
 5. **Guest must run wasmi over integer-only WASM MVP.** Contracts are Core 1.0 with no floats (`phase-1/SPEC.md:515-532`). wasmi itself needs `alloc` and compiles to `no_std` (inferred from the wasmi crate's documented `no_std` support; not checked against a zkVM target here). A zkVM guest must support `no_std` + `alloc` Rust or a full `std` target.
 6. **Trace size.** R2 proposes a 50–200 million gas range for cap experiments and independent witness and structural limits. Existing wasmi results are candidate evidence. Measure Zeno's guest and wrapper at the selected limits.
@@ -44,14 +44,14 @@ The verified ABI is `SubmitBatch(bytes)`. With commitment length `L`, the select
 | --- | ---: | ---: | ---: |
 | Phase 1, empty asset flow | 307 B | 388 B | 52,500 |
 | Phase 1, 16 assets | 1,843 B | 1,924 B | 151,832 |
-| Validity sizing example, 16 assets | 2,871 B | 2,948 B | 221,464 |
-| Same claim with the measured v6.0.0 proof size | 2,967 B | 3,044 B | 227,992 |
+| Validity sizing with vendor proof estimate, 16 assets | 2,871 B | 2,948 B | 221,464 |
+| Validity sizing with measured v6.1.0 proof size, 16 assets | 2,967 B | 3,044 B | 227,992 |
 
 The baseline validity scenario retains V1's size for comparison, budgets 868 B for the complete wrapped PLONK proof and adds 160 B for the trial claim extensions. The 160 B comprises two eight-byte ordinals, two 32-byte chain endpoints, a 32-byte fee total, an eight-byte gas total, a 32-byte program key and an eight-byte verifier epoch. Some fields can be derived in the final layout. Measure the complete release-matched envelope and avoid counting wrapper words twice. This is a sizing scenario, with both admission caps still enforced. [SP1 proof-size estimate](https://docs.succinct.xyz/docs/sp1/generating-proofs/proof-types), [R9](R9-input-chain-records.md)
 
 Under the legacy resource conversion, 221,464 plasma is 2.34× the 94,500 PoW-only ceiling. At 2,100 plasma per fused QSR it takes 106 QSR for full fusion, or at least 61 QSR if the sender supplies the full legacy PoW allowance. Availability, decay and the verifier surcharge affect the actual requirement. Dynamic Plasma has a different cap and pricing. Qualify S3 on the target chain's resource policy with the real call bytes and proof. [R5](R5-proving-economics.md)
 
-The official SP1 v6.0.0 fixture measured in R4 is 964 wrapped bytes. Using that size and the same trial claim adds 96 bytes of ABI data and 6,528 plasma. The legacy full-fusion estimate becomes 109 QSR. Measure a valid proof for the selected v6.1.0 circuit to establish its actual wrapped size. [R4 proof measurement](R4-onchain-snark-verify.md#published-proof-measurement)
+The v6.1.0 PLONK fixture measured in R4 is 964 wrapped bytes, including the 100-byte SP1 envelope header. Using that size and the same trial claim adds 96 bytes of ABI data and 6,528 plasma. The legacy full-fusion estimate becomes 109 QSR before verifier pricing. Confirm the size with an end-to-end proof of the selected Zeno statement. [R4 proof measurement](R4-onchain-snark-verify.md#published-proof-measurement)
 
 ## Options
 
@@ -75,7 +75,7 @@ Four candidates are serious enough to compare: SP1 Hypercube, RISC Zero, OpenVM,
 **SNARK wrapping (thread 3).**
 
 - Groth16 over BN254: ~260 bytes, ~270k EVM gas. PLONK over BN254: ~868 bytes, ~300k gas, about 1m30s longer than compressed ([proof types](https://docs.succinct.xyz/docs/sp1/generating-proofs/proof-types), vendor-reported).
-- The V6 SDK on-chain envelope uses a four-byte key prefix and three 32-byte words for `exit_code`, `vk_root` and `proof_nonce`, followed by the encoded proof. The Go verifier helper consumes native gnark proof serialization. Measure the chosen complete envelope with a release fixture. [SP1 PLONK envelope](https://raw.githubusercontent.com/succinctlabs/sp1/v6.10.0/crates/verifier/src/plonk/mod.rs)
+- The V6 SDK on-chain envelope uses a four-byte key prefix and three 32-byte words for `exit_code`, `vk_root` and `proof_nonce`, followed by the encoded proof. The v6.1.0 PLONK fixture has 964 wrapped bytes and 584 bytes in compressed native gnark serialization. The Go verifier helper consumes the native format. [SP1 PLONK envelope](https://raw.githubusercontent.com/succinctlabs/sp1/v6.10.0/crates/verifier/src/plonk/mod.rs), [R4](R4-onchain-snark-verify.md#published-proof-measurement)
 - Five public inputs: `sp1_vkey_hash`, `committed_values_digest`, `exit_code`, `vk_root`, `proof_nonce`. The verifier checks `vk_root` against a pinned constant (same source).
 - `committed_values_digest` = SHA-256 of the committed public-value bytes with the top three bits of the first byte cleared (`result[0] &= 0x1F`). The verifier also accepts a Blake3 variant ([sp1-verifier utils.rs](https://raw.githubusercontent.com/succinctlabs/sp1/dev/crates/verifier/src/utils.rs)). Settlement can rebuild the digest with Go's standard `crypto/sha256`.
 - **Go verifier exists.** `crates/recursion/gnark-ffi/go/sp1/verify.go` has `VerifyGroth16` and `VerifyPlonk`. They call gnark's `groth16.Verify` or `plonk.Verify` on BN254 with the five inputs ([verify.go, dev](https://raw.githubusercontent.com/succinctlabs/sp1/dev/crates/recursion/gnark-ffi/go/sp1/verify.go)). Its module is Go 1.24.0, gnark v0.14.0, with `replace github.com/consensys/gnark => github.com/p4u/gnark` ([go.mod](https://raw.githubusercontent.com/succinctlabs/sp1/dev/crates/recursion/gnark-ffi/go/go.mod)). The Groth16 wrap itself is produced by gnark, so the proof and key formats are native gnark (inferred from the gnark-ffi layout).
@@ -107,7 +107,7 @@ Audits listed in the repo: Cantina, Code4rena, Zellic (incl. `hypercube-zellic.p
 **Tradeoffs.**
 
 - For: SHA3-256, ed25519 curve ops and BLS12-381 are accelerated through patched crates, so the guest code stays portable. An existing Go verifier uses gnark-format proofs. It has the fastest release cadence, the widest production use, and an open network.
-- Against: the Go verifier needs Go 1.24 and a forked gnark. The Groth16 setup is rated red. Two High advisories in V6 within six months mean frequent mandatory upgrades. A fix to the recursion or wrap circuit changes the pinned `vk_root` or the Groth16 key, so each one is a verifying-key rotation in Settlement under the administrator delay (§4.6) (inferred). The network requires PROVE on Ethereum, which Zeno executors do not otherwise hold. PLONK avoids the red setup but its wrap needs ~60 GB of RAM.
+- Against: the Go verifier dependencies require Go 1.24 or later and the node targets Go 1.23. The Groth16 setup is rated red. Two High advisories in V6 within six months mean frequent mandatory upgrades. A fix that changes the pinned `vk_root` or wrap key requires a rotation in Settlement under the administrator delay (§4.6) (inferred). The network requires PROVE on Ethereum, which Zeno executors do not otherwise hold. PLONK avoids the red setup but its wrap needs ~60 GB of RAM.
 
 ### Option B: RISC Zero (R0VM), zkVM 3.0.x
 
@@ -209,9 +209,9 @@ Sources for each cell are in the option sections above. "?" means not found or n
 | ed25519 | Edwards add + decompress syscalls; SHA-512 in software | Patched `curve25519-dalek` | No Edwards extension | ? |
 | BLS12-381 | Yes | Yes (`bls12_381`, `blst`) | Yes (pairing) | ? |
 | Final SNARK | Groth16 or PLONK, BN254, gnark | Groth16, BN254, snarkjs | Halo2 KZG, BN254 | Halo2 (KZG inferred) |
-| Final proof size | Vendor estimates ~260 B (Groth16) and ~868 B (PLONK). Qualify actual V6 bytes. | 256 B seal (inferred, envelope pending) | Pending | Pending |
+| Final proof size | 964 B measured for wrapped v6.1.0 PLONK. Vendor estimate ~260 B for Groth16. | 256 B seal (inferred, envelope pending) | Pending | Pending |
 | Public inputs | 5 BN254 scalars | 5 BN254 scalars | ? | ? |
-| Go verifier | Yes: SP1 `gnark-ffi/go` (Go 1.24, forked gnark v0.14) | None found; gnark generic Groth16 possible (inferred) | None found | None found |
+| Go verifier | SP1 `gnark-ffi/go` pins its fork. R4 verified v6.1.0 PLONK with the fork and upstream gnark v0.14.0. | None found; gnark generic Groth16 possible (inferred) | None found | None found |
 | EVM verify gas (proxy for cost) | ~270k (Groth16), ~300k (PLONK), vendor | ? | ? | ? |
 | Trusted setup | PLONK: Aztec Ignition (green). Groth16: 18-party phase 2 (red) | Groth16: 238-party phase 2 (yellow) | Perpetual Powers of Tau, 71 contributions (yellow) | ? |
 | Local hardware | CPU 16+ cores, 16 GB (Groth16) / 64 GB (PLONK); GPU optional, Linux x86_64 | CPU or GPU; Groth16 wrap x86 + Docker (docs ≤ 2.3) | GPUs for real-time; CPU minimum ? | ? |
@@ -231,8 +231,8 @@ Sources for each cell are in the option sections above. "?" means not found or n
 
 1. **Is a token-gated prover network acceptable for S3?** `blocking`. Both open networks need a token on Ethereum: requesters pay PROVE on the Succinct network, and Boundless provers post ZKC collateral. The spec says only "an open prover network" (§4.5). Whether an Ethereum token dependency meets S3, or S3 must rest on local CPU proving alone, decides how much weight the network criterion carries.
 2. **What counts as "special hardware" in S3?** `blocking`. SP1 proves on a 16-core, 16 GB CPU for Groth16 (64 GB for PLONK) but recommends GPUs or the network for anything non-trivial. A threshold (for example "one 16-core, 64 GB machine proves a worst-case batch within `T₂`") is needed before R2's numbers can pass or fail a candidate.
-3. **Trusted-setup policy.** `blocking`. SP1's Groth16 setup is rated red (18 parties, no public call); its PLONK path avoids it at ~868 B and a 60 GB wrap. RISC Zero's Groth16 is yellow. Whether Zeno accepts a circuit-specific setup at all, and at what participation level, decides Groth16 versus PLONK and so R4's prototype target.
-4. **Go toolchain upgrade for go-zenon.** `minor`. SP1's Go verifier needs Go 1.24 and a forked gnark. Whether go-zenon can move from Go 1.23 (`go.mod:3`), and whether a fork in the consensus path is acceptable, is a go-zenon maintainer decision.
+3. **Trusted-setup policy.** `blocking`. SP1's Groth16 setup is rated red (18 parties, no public call). Its PLONK path uses the universal setup and requires about 60 GB of RAM for wrapping. RISC Zero's Groth16 is yellow. Whether Zeno accepts a circuit-specific setup at all, and at what participation level, decides Groth16 versus PLONK and so R4's prototype target.
+4. **Go toolchain upgrade for go-zenon.** `minor`. Both tested Go configurations require Go 1.24 or later. Approval of the upgrade from Go 1.23 (`go.mod:3`) and the choice of verifier dependency rest with the go-zenon maintainers after node qualification.
 5. **Upgrade-cadence tolerance.** `minor`. SP1 shipped two High advisories in V6 in six months. Each forced upgrade is a key rotation under the administrator delay (§4.6). Whether Zeno pins one version and patches only for advisories, or tracks releases, affects R8.
 
 ### Not determinable from public sources in this pass
@@ -250,10 +250,10 @@ Sources for each cell are in the option sections above. "?" means not found or n
 - **R3 inputs.** SP1: `sha3` 0.11.0 patch tag `patch-sha3-0.11.0-sp1-6.0.0`. RISC Zero: `tiny-keccak` tag `tiny-keccak/v2.0.2-risczero.0` with the unstable flag. Native side: `golang.org/x/crypto/sha3` `New256` (`common/crypto/hash.go:10`).
 - **R4 inputs.**
   1. SP1 Groth16: wire layout is prefix(4) + exit_code(32) + vk_root(32) + proof_nonce(32) + gnark proof. Five public inputs. Digest is SHA-256 masked with `0x1F`. Go reference: `gnark-ffi/go/sp1/verify.go`.
-  2. SP1 PLONK: ~868 B, same five inputs, Aztec Ignition setup.
+  2. SP1 PLONK: 964 B measured in the v6.1.0 envelope, with the same five input fields and the Aztec Ignition setup. [R4](R4-onchain-snark-verify.md#published-proof-measurement)
   3. RISC Zero Groth16: 5 inputs (control root ×2, claim digest ×2, BN254 control ID), snarkjs circuit, no Go code.
-  4. The V1 16-asset body is 1,843 B. The validity example has 2,871 B including the modeled PLONK proof and claim fields. Measure the selected release's proof at the 15 KiB commitment and 16 KiB ABI boundaries. [Submission sizing](#submission-sizing)
-  5. A zkVM version change changes the wrap key, so Settlement may need to hold one key per zkVM version alongside the per-domain program key (DT-6) (inferred).
+  4. The V1 16-asset body is 1,843 B. Including the measured v6.1.0 envelope and the trial claim fields brings the model to 2,967 B. Check the Zeno proof at the 15 KiB commitment and 16 KiB ABI boundaries. [Submission sizing](#submission-sizing)
+  5. Pin the SDK release and wrap circuit separately. Settlement binds the wrap key and `vk_root` to the verifier profile alongside the per-domain program key (DT-6). [R8](R8-verifying-key-versioning.md)
 - **R7 inputs.** SP1 Helios (Zellic and OpenZeppelin audits) and R0VM Helios (short zkSecurity review) exist. Each verifies inside its own zkVM's recursion: compressed SP1 proofs or RISC Zero receipts. Cross-zkVM recursion was not found, so R7 effectively follows the R1 choice (inferred).
 
 ## Threads left unpulled
@@ -265,7 +265,7 @@ Sources for each cell are in the option sections above. "?" means not found or n
 5. Nexus zkVM, Ziren (ZKM, MIPS) and zkDTVM (AntChain) were not researched. Nexus was named in the brief.
 6. Third-party prover markets beyond Succinct and Boundless (for example Brevis's network for Pico, or zkVerify as a verification layer) were not surveyed.
 7. The GitHub advisory pages were read only as titles and dates; affected and patched versions were confirmed only for GHSA-63x8-x938-vx33 and the three RISC Zero entries cited by L2BEAT.
-8. **Does upstream gnark verify SP1 proofs, or only the `p4u/gnark` fork?** `minor`. Matters for R4's dependency choice. The fork's diff was not inspected.
+8. **Which gnark configuration should the node use?** `minor`. Both configurations verified the v6.1.0 PLONK fixture locally. Qualify the selected configuration on the node's supported platforms. [R4](R4-onchain-snark-verify.md)
 9. **RISC Zero Groth16 in Go.** `minor`. Whether a snarkjs-format RISC Zero key and seal verify under gnark's `groth16.Verify` with a format conversion was not tested. R4 owns it.
 10. **OpenVM and zkWasm final proof size and verify cost.** `minor`. Not found. Matters only if either stays in contention, because a Halo2 verifier in Go would be new code.
 11. **Network pricing.** `minor`. Neither network publishes a standing price. R5 can sample fulfilled requests on each explorer.
