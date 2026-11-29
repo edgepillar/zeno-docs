@@ -7,7 +7,7 @@ Phase 2 validity-proof research. `../../phase-2/SPEC.md` §5 defines each item: 
 | R1 | Which zkVM? | [Candidate survey](R1-zkvm-selection.md) | Source and ABI baseline refreshed |
 | R2 | What does proving WASM cost? | [Proving budget](R2-wasm-proving-cost.md) | Batch bounds proposed; guest measurements pending |
 | R3 | Which SHA3-256 SMT profile? | [Host measurements and migration](R3-smt-hash.md) | Host benchmarks complete; activation decision open |
-| R4 | Can an embedded contract verify the SNARK? | [Go verifier comparison](R4-onchain-snark-verify.md) | Source comparison complete; proof parity pending |
+| R4 | Can an embedded contract verify the SNARK? | [Go verifier comparison](R4-onchain-snark-verify.md) | Both Go dependency graphs verified the v6.0.0 proof. v6.1.0 test pending. |
 | R5 | Who pays for proving? | [Proving economics](R5-proving-economics.md) | Cost model drafted |
 | R6 | How does Ethereum learn Zenon finality? | [Zenon finality policy](R6-zenon-finality-on-ethereum.md) | Conditional model drafted |
 | R7 | Can the guest verify Ethereum? | [Ethereum light client](R7-guest-verifies-ethereum.md) | Proof statement drafted |

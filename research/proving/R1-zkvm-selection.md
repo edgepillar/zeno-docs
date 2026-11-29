@@ -45,10 +45,13 @@ The verified ABI is `SubmitBatch(bytes)`. With commitment length `L`, the select
 | Phase 1, empty asset flow | 307 B | 388 B | 52,500 |
 | Phase 1, 16 assets | 1,843 B | 1,924 B | 151,832 |
 | Validity sizing example, 16 assets | 2,871 B | 2,948 B | 221,464 |
+| Same claim with the measured v6.0.0 proof size | 2,967 B | 3,044 B | 227,992 |
 
-The validity row retains V1's size for comparison, budgets 868 B for the complete wrapped PLONK proof and adds 160 B for the trial claim extensions. The 160 B comprises two eight-byte ordinals, two 32-byte chain endpoints, a 32-byte fee total, an eight-byte gas total, a 32-byte program key and an eight-byte verifier epoch. Some fields can be derived in the final layout. Measure the complete release-matched envelope and avoid counting wrapper words twice. This is a sizing scenario, with both admission caps still enforced. [SP1 proof-size estimate](https://docs.succinct.xyz/docs/sp1/generating-proofs/proof-types), [R9](R9-input-chain-records.md)
+The baseline validity scenario retains V1's size for comparison, budgets 868 B for the complete wrapped PLONK proof and adds 160 B for the trial claim extensions. The 160 B comprises two eight-byte ordinals, two 32-byte chain endpoints, a 32-byte fee total, an eight-byte gas total, a 32-byte program key and an eight-byte verifier epoch. Some fields can be derived in the final layout. Measure the complete release-matched envelope and avoid counting wrapper words twice. This is a sizing scenario, with both admission caps still enforced. [SP1 proof-size estimate](https://docs.succinct.xyz/docs/sp1/generating-proofs/proof-types), [R9](R9-input-chain-records.md)
 
 Under the legacy resource conversion, 221,464 plasma is 2.34× the 94,500 PoW-only ceiling. At 2,100 plasma per fused QSR it takes 106 QSR for full fusion, or at least 61 QSR if the sender supplies the full legacy PoW allowance. Availability, decay and the verifier surcharge affect the actual requirement. Dynamic Plasma has a different cap and pricing. Qualify S3 on the target chain's resource policy with the real call bytes and proof. [R5](R5-proving-economics.md)
+
+The official SP1 v6.0.0 fixture measured in R4 is 964 wrapped bytes. Using that size and the same trial claim adds 96 bytes of ABI data and 6,528 plasma. The legacy full-fusion estimate becomes 109 QSR. Measure a valid proof for the selected v6.1.0 circuit to establish its actual wrapped size. [R4 proof measurement](R4-onchain-snark-verify.md#published-proof-measurement)
 
 ## Options
 
