@@ -64,3 +64,5 @@ A node's first start on a binary that carries the state tree builds the tree to 
 Build time on a mainnet copy is the release-gating measurement. If it shows unacceptable downtime, two alternatives are ready. An offline pre-build command builds the tree against a database snapshot while the old binary keeps running, so the upgraded node catches up only a small delta; this is the preferred pivot. A concurrent background build keeps the node responsive, but must hold the chain-wide insert lock around every batch it folds, or it folds a half-rolled-back momentum.
 
 Whether the SMT keeps SHA3-256 or moves to a ZK-friendly hash is Phase 2 research item R3 in [phase-2/SPEC.md](../phase-2/SPEC.md), tracked in [R3-smt-hash.md](proving/R3-smt-hash.md). The decision is due before `StateRootSpork` reaches mainnet; the hash sits behind one interface so a migration touches one component.
+
+The [singleton-compression RFC](proving/R3-smt-compression-rfc.md) compares the current commitment with a tagged SHA3-256 proposal and describes the pre-activation migration.
