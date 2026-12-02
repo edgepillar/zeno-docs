@@ -1,0 +1,257 @@
+{
+  "scope": "Synthetic Phase 3 host reference verification",
+  "runtime": {
+    "node": "v26.5.0",
+    "platform": "darwin",
+    "arch": "arm64"
+  },
+  "queryCount": 930,
+  "leafCount": 4096,
+  "runs": 2,
+  "samplesPerProfilePerRun": 5,
+  "minSampleNs": 180000000,
+  "profiles": [
+    {
+      "id": "V1/phase3",
+      "inputBytes": 160217,
+      "inputSha256": "6e9d7f75f43739c70dcbd826264bf32bc2721d3d263921eebc88f4deedf32c18",
+      "publicValuesHex": "9a0d422de5ea42b26af9379f5b125eba5b3c76d4edc2942c4eda9ea64cf1e68d",
+      "sha3Permutations": 230536,
+      "medianMs": 217.5253955,
+      "minMs": 199.280333,
+      "maxMs": 360.247084
+    },
+    {
+      "id": "ZMP1/phase3",
+      "inputBytes": 163544,
+      "inputSha256": "7fc9cba0f320677f6cafac8c8284dc55d14d8e9da6ac2c598474a556e1213b52",
+      "publicValuesHex": "bd02109ab3101ce22281f33b380de924548f249541b37c2ea5ca1358331d9ad5",
+      "sha3Permutations": 4940,
+      "medianMs": 6.409051165640395,
+      "minMs": 5.314618852941177,
+      "maxMs": 13.952878153846154
+    },
+    {
+      "id": "ZMV1/phase3",
+      "inputBytes": 163544,
+      "inputSha256": "6a67160dea3896ac89156bd212a3a6e221b8948135677c66a7bef3f10383b58c",
+      "publicValuesHex": "8069bbacfa9d7239e69de52643a5c7cf3a63c5970460ea539c6225b63ab55915",
+      "sha3Permutations": 5870,
+      "medianMs": 6.493322799876847,
+      "minMs": 6.014691666666667,
+      "maxMs": 9.772024105263158
+    }
+  ],
+  "samples": [
+    {
+      "run": 1,
+      "id": "V1/phase3",
+      "sample": 1,
+      "iterations": 1,
+      "elapsedNs": 217352916
+    },
+    {
+      "run": 1,
+      "id": "ZMP1/phase3",
+      "sample": 1,
+      "iterations": 34,
+      "elapsedNs": 183714458
+    },
+    {
+      "run": 1,
+      "id": "ZMV1/phase3",
+      "sample": 1,
+      "iterations": 20,
+      "elapsedNs": 182337458
+    },
+    {
+      "run": 1,
+      "id": "ZMP1/phase3",
+      "sample": 2,
+      "iterations": 24,
+      "elapsedNs": 187252709
+    },
+    {
+      "run": 1,
+      "id": "ZMV1/phase3",
+      "sample": 2,
+      "iterations": 19,
+      "elapsedNs": 185668458
+    },
+    {
+      "run": 1,
+      "id": "V1/phase3",
+      "sample": 2,
+      "iterations": 1,
+      "elapsedNs": 214243667
+    },
+    {
+      "run": 1,
+      "id": "ZMV1/phase3",
+      "sample": 3,
+      "iterations": 29,
+      "elapsedNs": 184918709
+    },
+    {
+      "run": 1,
+      "id": "V1/phase3",
+      "sample": 3,
+      "iterations": 1,
+      "elapsedNs": 360247084
+    },
+    {
+      "run": 1,
+      "id": "ZMP1/phase3",
+      "sample": 3,
+      "iterations": 17,
+      "elapsedNs": 183275209
+    },
+    {
+      "run": 1,
+      "id": "V1/phase3",
+      "sample": 4,
+      "iterations": 1,
+      "elapsedNs": 276575000
+    },
+    {
+      "run": 1,
+      "id": "ZMP1/phase3",
+      "sample": 4,
+      "iterations": 29,
+      "elapsedNs": 182306375
+    },
+    {
+      "run": 1,
+      "id": "ZMV1/phase3",
+      "sample": 4,
+      "iterations": 28,
+      "elapsedNs": 185083875
+    },
+    {
+      "run": 1,
+      "id": "ZMP1/phase3",
+      "sample": 5,
+      "iterations": 28,
+      "elapsedNs": 182886917
+    },
+    {
+      "run": 1,
+      "id": "ZMV1/phase3",
+      "sample": 5,
+      "iterations": 29,
+      "elapsedNs": 184456541
+    },
+    {
+      "run": 1,
+      "id": "V1/phase3",
+      "sample": 5,
+      "iterations": 1,
+      "elapsedNs": 217697875
+    },
+    {
+      "run": 2,
+      "id": "V1/phase3",
+      "sample": 1,
+      "iterations": 1,
+      "elapsedNs": 281056375
+    },
+    {
+      "run": 2,
+      "id": "ZMP1/phase3",
+      "sample": 1,
+      "iterations": 13,
+      "elapsedNs": 181387416
+    },
+    {
+      "run": 2,
+      "id": "ZMV1/phase3",
+      "sample": 1,
+      "iterations": 23,
+      "elapsedNs": 195304959
+    },
+    {
+      "run": 2,
+      "id": "ZMP1/phase3",
+      "sample": 2,
+      "iterations": 24,
+      "elapsedNs": 191761833
+    },
+    {
+      "run": 2,
+      "id": "ZMV1/phase3",
+      "sample": 2,
+      "iterations": 29,
+      "elapsedNs": 181094125
+    },
+    {
+      "run": 2,
+      "id": "V1/phase3",
+      "sample": 2,
+      "iterations": 1,
+      "elapsedNs": 204285291
+    },
+    {
+      "run": 2,
+      "id": "ZMV1/phase3",
+      "sample": 3,
+      "iterations": 30,
+      "elapsedNs": 182218792
+    },
+    {
+      "run": 2,
+      "id": "V1/phase3",
+      "sample": 3,
+      "iterations": 1,
+      "elapsedNs": 205656708
+    },
+    {
+      "run": 2,
+      "id": "ZMP1/phase3",
+      "sample": 3,
+      "iterations": 35,
+      "elapsedNs": 189258958
+    },
+    {
+      "run": 2,
+      "id": "V1/phase3",
+      "sample": 4,
+      "iterations": 1,
+      "elapsedNs": 199280333
+    },
+    {
+      "run": 2,
+      "id": "ZMP1/phase3",
+      "sample": 4,
+      "iterations": 34,
+      "elapsedNs": 183021375
+    },
+    {
+      "run": 2,
+      "id": "ZMV1/phase3",
+      "sample": 4,
+      "iterations": 30,
+      "elapsedNs": 180440750
+    },
+    {
+      "run": 2,
+      "id": "ZMP1/phase3",
+      "sample": 5,
+      "iterations": 34,
+      "elapsedNs": 180697041
+    },
+    {
+      "run": 2,
+      "id": "ZMV1/phase3",
+      "sample": 5,
+      "iterations": 27,
+      "elapsedNs": 180174625
+    },
+    {
+      "run": 2,
+      "id": "V1/phase3",
+      "sample": 5,
+      "iterations": 1,
+      "elapsedNs": 240769291
+    }
+  ]
+}
