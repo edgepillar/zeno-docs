@@ -125,6 +125,9 @@ func (v *Verifier) prepareStatement(programKey, publicValuesDigest [32]byte, wra
 		return statement{}, errors.New("SP1 public-values digest exceeds 253 bits")
 	}
 
+	if programKey == ([32]byte{}) {
+		return statement{}, errors.New("SP1 program verification key is zero")
+	}
 	witness := make(fr.Vector, 5)
 	inputs := [5][]byte{programKey[:], publicValuesDigest[:], wrapped[4:36], recursionRoot[:], wrapped[68:100]}
 	for index, input := range inputs {
