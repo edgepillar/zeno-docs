@@ -117,9 +117,7 @@ def fixture_payload(fixture):
     return b"".join(values)
 
 
-def prepare(work, checkout):
-    work.mkdir()
-    source = work / "node"
+def stage_node(source):
     source.mkdir()
     run(["git", "init", "--quiet"], cwd=source)
     run(["git", "fetch", "--quiet", "--no-tags", "--depth=1",
@@ -130,6 +128,9 @@ def prepare(work, checkout):
         raise ValueError("Node snapshot changed")
     if sha256(checked_bytes(source / "go.mod", 64 << 10)) != NODE_GO_MOD:
         raise ValueError("Node module changed")
+
+
+def stage_positive_fixture(source, checkout):
     verifier = checked_bytes(checkout / "verifier.go", 64 << 10)
     verifier_sums = checked_bytes(checkout / "go.sum", 192 << 10)
     if (sha256(verifier), sha256(verifier_sums)) != (VERIFIER_SHA256, VERIFIER_SUM_SHA256):
@@ -145,6 +146,15 @@ def prepare(work, checkout):
     sums = source / "go.sum"
     pinned = set(sums.read_bytes().splitlines()) | set(verifier_sums.splitlines())
     sums.write_bytes(b"\n".join(sorted(pinned)) + b"\n")
+
+
+
+
+def prepare(work, checkout):
+    work.mkdir()
+    source = work / "node"
+    stage_node(source)
+    stage_positive_fixture(source, checkout)
 
     launcher = work / "xgo"
     with tarfile.open(fileobj=io.BytesIO(checked_download(XGO)), mode="r:gz") as archive:
