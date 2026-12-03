@@ -261,6 +261,7 @@ def main():
         overlay = sdk / prover_build.OVERLAY
         if overlay.exists() or prover_build.example_sha256() != EXAMPLE_PIN:
             raise ValueError("Unexpected example overlay")
+        overlay.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(Path(prover_build.__file__).with_name(overlay.name), overlay)
         verify_source(sdk)
         receipt["stage"] = "toolchain staging"
