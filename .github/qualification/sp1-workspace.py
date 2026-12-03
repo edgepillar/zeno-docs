@@ -122,6 +122,7 @@ def tools(work):
         "GOMODCACHE": str(work / "go-modules"), "GOCACHE": str(work / "go-cache"),
         "PROTOC": str(protoc / "bin/protoc"), "PROTOC_INCLUDE": str(protoc / "include"),
         "CARGO_TERM_COLOR": "never", "CARGO_INCREMENTAL": "0", "CARGO_BUILD_JOBS": "3",
+        "CARGO_TARGET_DIR": str(work / "target"),
         "LC_ALL": "C", "CARGO_NET_GIT_FETCH_WITH_CLI": "true", "GOFLAGS": "-mod=readonly",
     }
     return rustc, cargo, go, env
@@ -131,7 +132,13 @@ def verify_source(sdk):
     tree = run(["git", "rev-parse", "HEAD^{tree}"], cwd=sdk, capture=True).strip()
     if tree != SDK_TREE:
         raise ValueError("The SP1 Git tree differs from its pin")
-    prover_build.check_sources(sdk)
+    try:
+        prover_build.check_sources(sdk)
+    except ValueError:
+        changed = run(["git", "--no-optional-locks", "status", "--porcelain=v1",
+                       "--untracked-files=all", "--ignored=matching"], cwd=sdk, capture=True)
+        print("SP1_WORKSPACE_SOURCE_STATUS " + json.dumps(changed.splitlines()[:30]), file=sys.stderr)
+        raise
     for folder, digest in NESTED_LOCKS.items():
         if pin(sdk / folder / "Cargo.lock")["sha256"] != digest:
             raise ValueError(f"Invalid locked guest workspace: {folder}")
