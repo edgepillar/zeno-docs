@@ -67,6 +67,15 @@ func NewVerifier(keyBytes []byte) (*Verifier, error) {
 		len(key.CommitmentConstraintIndexes) != 1 {
 		return nil, errors.New("unexpected SP1 verification key layout")
 	}
+	if key.Kzg.G1.IsInfinity() || key.Kzg.G2[0].IsInfinity() || key.Kzg.G2[1].IsInfinity() {
+		return nil, errors.New("unexpected SP1 KZG key point at infinity")
+	}
+
+	// SP1's serialized key leaves the fixed-G2 pairing precomputations out.
+	// Derive them from the authenticated G2 points for gnark's KZG verifier.
+	for i, point := range key.Kzg.G2 {
+		key.Kzg.Lines[i] = curve.PrecomputeLines(point)
+	}
 	return &Verifier{key: key, selector: [4]byte(digest[:4])}, nil
 }
 
@@ -138,6 +147,32 @@ func (v *Verifier) prepareStatement(programKey, publicValuesDigest [32]byte, wra
 	return statement{key: v.key, witness: witness, wire: wrapped[envelopeHeaderSize:]}, nil
 }
 
+func readSolidityScalar(reader io.Reader, out *fr.Element) error {
+	var data [32]byte
+	if _, err := io.ReadFull(reader, data[:]); err != nil {
+		return err
+	}
+	return out.SetBytesCanonical(data[:])
+}
+
+func readSolidityPoint(reader io.Reader, out *curve.G1Affine) error {
+	var data [64]byte
+	if _, err := io.ReadFull(reader, data[:]); err != nil {
+		return err
+	}
+	n, err := out.SetBytes(data[:])
+	if err != nil {
+		return err
+	}
+	if n != len(data) || out.RawBytes() != data {
+		return fmt.Errorf("non-canonical Solidity point encoding")
+	}
+	if out.IsInfinity() {
+		return errors.New("point at infinity in Solidity proof")
+	}
+	return nil
+}
+
 // decodeSolidityProof translates the one-commitment Solidity proof body.
 func decodeSolidityProof(s statement) (*plonk.Proof, error) {
 	if len(s.wire) != solidityProofSize {
@@ -148,58 +183,33 @@ func decodeSolidityProof(s statement) (*plonk.Proof, error) {
 		BatchedProof:     kzg.BatchOpeningProof{ClaimedValues: make([]fr.Element, 7)},
 		Bsb22Commitments: make([]curve.G1Affine, 1),
 	}
-	point := func(out *curve.G1Affine) error {
-		var data [64]byte
-		if _, err := io.ReadFull(reader, data[:]); err != nil {
-			return err
-		}
-		n, err := out.SetBytes(data[:])
-		if err != nil {
-			return err
-		}
-		if n != len(data) || out.RawBytes() != data {
-			return fmt.Errorf("non-canonical Solidity point encoding")
-		}
-		if out.IsInfinity() {
-			return errors.New("point at infinity in Solidity proof")
-		}
-		return nil
-	}
-	scalar := func(out *fr.Element) error {
-		var data [32]byte
-		if _, err := io.ReadFull(reader, data[:]); err != nil {
-			return err
-		}
-		return out.SetBytesCanonical(data[:])
-	}
-
 	for _, dst := range []*curve.G1Affine{
 		&proof.LRO[0], &proof.LRO[1], &proof.LRO[2], &proof.H[0], &proof.H[1], &proof.H[2],
 	} {
-		if err := point(dst); err != nil {
+		if err := readSolidityPoint(reader, dst); err != nil {
 			return nil, err
 		}
 	}
 	for i := 1; i <= 5; i++ {
-		if err := scalar(&proof.BatchedProof.ClaimedValues[i]); err != nil {
+		if err := readSolidityScalar(reader, &proof.BatchedProof.ClaimedValues[i]); err != nil {
 			return nil, err
 		}
 	}
-	if err := point(&proof.Z); err != nil {
+	if err := readSolidityPoint(reader, &proof.Z); err != nil {
 		return nil, err
 	}
-	if err := scalar(&proof.ZShiftedOpening.ClaimedValue); err != nil {
+	if err := readSolidityScalar(reader, &proof.ZShiftedOpening.ClaimedValue); err != nil {
 		return nil, err
 	}
 	for _, dst := range []*curve.G1Affine{&proof.BatchedProof.H, &proof.ZShiftedOpening.H} {
-		if err := point(dst); err != nil {
+		if err := readSolidityPoint(reader, dst); err != nil {
 			return nil, err
 		}
 	}
-	if err := scalar(&proof.BatchedProof.ClaimedValues[6]); err != nil {
+	if err := readSolidityScalar(reader, &proof.BatchedProof.ClaimedValues[6]); err != nil {
 		return nil, err
 	}
-	if err := point(&proof.Bsb22Commitments[0]); err != nil {
+	if err := readSolidityPoint(reader, &proof.Bsb22Commitments[0]); err != nil {
 		return nil, err
 	}
 	if reader.Len() != 0 {
