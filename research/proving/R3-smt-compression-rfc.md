@@ -68,9 +68,9 @@ membership estimate is 21,699 permutations versus 239,010 in V1.
 Persistent storage I/O, guest cycles and production snapshot rebuilds
 require separate measurement. [FIPS 202](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf)
 
-The [TypeScript control](https://github.com/edgepillar/zeno-phase2-experiments/blob/881465e516c1eb5385b1bf0c285f6d05ab609f29/snapshots/7976bd05066fa7fb3bdd48f5acbe85821809d412/research/proving/r3-smt-bench/leaf-openings.test.mts)
-and [Go control](https://github.com/edgepillar/zeno-phase2-experiments/blob/881465e516c1eb5385b1bf0c285f6d05ab609f29/snapshots/7976bd05066fa7fb3bdd48f5acbe85821809d412/research/proving/r3-smt-bench/leaf_openings_test.go) cover the same
-opening sizes and permutation model. The archived [tree-wide results](https://github.com/edgepillar/zeno-phase2-experiments/blob/2aaa8efcb7928dfbf2948fca73c175c28eea46f7/research/proving/r3-smt-bench/results.json)
+The [TypeScript control](https://github.com/edgepillar/zeno-phase2-experiments/blob/52f5e1567ea790f1ac83ebb9f2f338976ee9c987/snapshots/7976bd05066fa7fb3bdd48f5acbe85821809d412/research/proving/r3-smt-bench/leaf-openings.test.mts)
+and [Go control](https://github.com/edgepillar/zeno-phase2-experiments/blob/52f5e1567ea790f1ac83ebb9f2f338976ee9c987/snapshots/7976bd05066fa7fb3bdd48f5acbe85821809d412/research/proving/r3-smt-bench/leaf_openings_test.go) cover the same
+opening sizes and permutation model. The archived [tree-wide results](https://github.com/edgepillar/zeno-phase2-experiments/blob/52f5e1567ea790f1ac83ebb9f2f338976ee9c987/research/proving/r3-smt-bench/results.json)
 measure the earlier raw-value profile. The paired run below adds
 same-fixture measurements for the pre-hashed profile.
 
@@ -92,7 +92,7 @@ and terminal payload. Permutation counts include all nine branch folds.
 The pre-hashed profile adds one permutation in the measured member
 openings and keeps the neighbor opening at 137 bytes for both value
 sizes. The controls count hashing work and model encoded size before the
-proof identifier is assigned. [Paired results](https://github.com/edgepillar/zeno-phase2-experiments/blob/2aaa8efcb7928dfbf2948fca73c175c28eea46f7/research/proving/r3-smt-bench/leaf-opening-results.json)
+proof identifier is assigned. [Paired results](https://github.com/edgepillar/zeno-phase2-experiments/blob/52f5e1567ea790f1ac83ebb9f2f338976ee9c987/research/proving/r3-smt-bench/leaf-opening-results.json)
 
 ### Host fold timings
 
@@ -111,7 +111,7 @@ and reverses case order across alternate samples.
 
 Measurements cover the three-leaf synthetic tree. Proof decoding,
 database access, production snapshot rebuilds and guest cycles require
-separate measurements. [Raw samples and allocation counts](https://github.com/edgepillar/zeno-phase2-experiments/blob/2aaa8efcb7928dfbf2948fca73c175c28eea46f7/research/proving/r3-smt-bench/leaf-opening-timings.json)
+separate measurements. [Raw samples and allocation counts](https://github.com/edgepillar/zeno-phase2-experiments/blob/52f5e1567ea790f1ac83ebb9f2f338976ee9c987/research/proving/r3-smt-bench/leaf-opening-timings.json)
 
 ### Tree-wide measurements
 
@@ -130,7 +130,7 @@ The pre-hashed profile uses 5.96% of V1's verification permutations
 on this fixture and adds one permutation per membership opening
 relative to raw compression. Whole-tree replay uses
 32-byte values. The separate depth-nine measurements cover 16 KiB values
-and neighbor absence. [Paired tree results](https://github.com/edgepillar/zeno-phase2-experiments/blob/2aaa8efcb7928dfbf2948fca73c175c28eea46f7/research/proving/r3-smt-bench/tree-profile-results.json)
+and neighbor absence. [Paired tree results](https://github.com/edgepillar/zeno-phase2-experiments/blob/52f5e1567ea790f1ac83ebb9f2f338976ee9c987/research/proving/r3-smt-bench/tree-profile-results.json)
 
 ### Mixed-value batch
 
@@ -151,7 +151,7 @@ replaying a full group of prepared openings.
 The pre-hashed neighbor batch uses 18.65% of the raw profile's
 modeled bytes for this distribution. The pre-hashed membership batch
 carries the same bytes and adds one permutation per opening.
-[Mixed fixture results and raw samples](https://github.com/edgepillar/zeno-phase2-experiments/blob/2aaa8efcb7928dfbf2948fca73c175c28eea46f7/research/proving/r3-smt-bench/mixed-opening-results.json)
+[Mixed fixture results and raw samples](https://github.com/edgepillar/zeno-phase2-experiments/blob/52f5e1567ea790f1ac83ebb9f2f338976ee9c987/research/proving/r3-smt-bench/mixed-opening-results.json)
 
 The pinned TypeScript SDK verified 930 serialized V1 membership
 proofs and 930 serialized V1 absence proofs on the same mixed-value
@@ -164,7 +164,7 @@ streams have separate SHA-256 fingerprints. Go 1.25.14 reproduced
 each compressed profile's root, byte counts and ordered member and
 neighbor proof-stream digests. The benchmark uses a local encoding.
 The release wire profile remains open.
-[Serialized compressed openings](https://github.com/edgepillar/zeno-phase2-experiments/blob/e65c52e23c0333d6f2b57073ea427f319aeb2162/research/proving/r3-smt-bench/mixed-serialized-openings-results.json)
+[Serialized compressed openings](https://github.com/edgepillar/zeno-phase2-experiments/blob/52f5e1567ea790f1ac83ebb9f2f338976ee9c987/research/proving/r3-smt-bench/mixed-serialized-openings-results.json)
 
 | V1 opening | Serialized bytes | SHA3-256 permutations |
 | --- | ---: | ---: |
@@ -177,9 +177,9 @@ and 94.4% fewer fold permutations. Go 1.24.1 independently issued
 and verified the V1 absence proofs in the same query order. The root
 and ordered proof-stream SHA-256 matched the TypeScript run. Go
 1.25.14 also reproduced the root and the ordered digest for all 930
-serialized V1 membership proofs. [Go results](https://github.com/edgepillar/zeno-phase2-experiments/blob/cf32c7aff7e6c6538830a437b9aae0f59eb1a6f8/research/proving/r3-smt-bench/go-wire-and-regression-results.json)
-[V1 mixed opening results](https://github.com/edgepillar/zeno-phase2-experiments/blob/0a555f823c4ba47615695db2b818269c9132b1d4/research/proving/r3-smt-bench/v1-mixed-opening-results.json) ·
-[Go absence parity](https://github.com/edgepillar/zeno-phase2-experiments/blob/2aaa8efcb7928dfbf2948fca73c175c28eea46f7/research/proving/r3-smt-bench/v1-absence-parity-results.json)
+serialized V1 membership proofs. [Go results](https://github.com/edgepillar/zeno-phase2-experiments/blob/52f5e1567ea790f1ac83ebb9f2f338976ee9c987/research/proving/r3-smt-bench/go-wire-and-regression-results.json)
+[V1 mixed opening results](https://github.com/edgepillar/zeno-phase2-experiments/blob/52f5e1567ea790f1ac83ebb9f2f338976ee9c987/research/proving/r3-smt-bench/v1-mixed-opening-results.json) ·
+[Go absence parity](https://github.com/edgepillar/zeno-phase2-experiments/blob/52f5e1567ea790f1ac83ebb9f2f338976ee9c987/research/proving/r3-smt-bench/v1-absence-parity-results.json)
 
 ### Verification from encoded bytes
 
@@ -202,8 +202,8 @@ compressed profiles.
 The raw compressed neighbor batch took 1.91 times as long as the
 pre-hashed batch in Go and 1.95 times as long in Node. Both runs measure
 host verification of prepared bytes. The release decoder and guest
-performance still require qualification. [Go timing samples](https://github.com/edgepillar/zeno-phase2-experiments/blob/cf32c7aff7e6c6538830a437b9aae0f59eb1a6f8/research/proving/r3-smt-bench/go-wire-and-regression-results.json)
-[Timing samples, runtime and source pins](https://github.com/edgepillar/zeno-phase2-experiments/blob/539aec18086b78fb66d89b828497885c848d0e10/research/proving/r3-smt-bench/mixed-wire-verification-timings.json)
+performance still require qualification. [Go timing samples](https://github.com/edgepillar/zeno-phase2-experiments/blob/52f5e1567ea790f1ac83ebb9f2f338976ee9c987/research/proving/r3-smt-bench/go-wire-and-regression-results.json)
+[Timing samples, runtime and source pins](https://github.com/edgepillar/zeno-phase2-experiments/blob/52f5e1567ea790f1ac83ebb9f2f338976ee9c987/research/proving/r3-smt-bench/mixed-wire-verification-timings.json)
 
 ## Migration before activation
 
@@ -222,7 +222,7 @@ query. Its header has no StateRoot. Both endpoints reported 7
 spork records, with no StateRoot-named entry. This is an endpoint
 observation. The activation decision requires the governance creation
 ID, an authenticated enforcement record, checkpoint ancestry and
-producer eligibility. [Release and signed-header observations](https://github.com/edgepillar/zeno-phase2-experiments/blob/2aaa8efcb7928dfbf2948fca73c175c28eea46f7/research/proving/r3-smt-bench/state-root-release-readiness.json)
+producer eligibility. [Release and signed-header observations](https://github.com/edgepillar/zeno-phase2-experiments/blob/52f5e1567ea790f1ac83ebb9f2f338976ee9c987/research/proving/r3-smt-bench/state-root-release-readiness.json)
 
 1. Confirm the actual chain state and activation identifier before assigning a new commitment version. Preserve the signed rules for each existing momentum version. If old roots are already authenticated, use a later, separately versioned transition. See the [parent-state boundary](#parent-state-boundary) for the producer and verifier checks.
 2. Derive the new tree from the projected entries in a canonical snapshot anchored by height and momentum hash, or recover those entries through canonical replay. Build into a separate store format and retain the old derived store.
@@ -268,7 +268,7 @@ lifted the remaining singleton, removed a member and checked that an
 absent deletion left the tree unchanged. Restoring the original
 checkpoint recovered its exact root before an alternate update
 sequence, which includes a present empty value as a tree-level case.
-[Checkpoint roots and source pins](https://github.com/edgepillar/zeno-phase2-experiments/blob/2aaa8efcb7928dfbf2948fca73c175c28eea46f7/research/proving/r3-smt-bench/checkpoint-replay-results.json)
+[Checkpoint roots and source pins](https://github.com/edgepillar/zeno-phase2-experiments/blob/52f5e1567ea790f1ac83ebb9f2f338976ee9c987/research/proving/r3-smt-bench/checkpoint-replay-results.json)
 
 This control establishes in-memory commitment parity for the proposed profile.
 
@@ -281,7 +281,7 @@ height, identity and root as one synchronized batch with its rows.
 The test reopened a replacement at the same height, recovered the
 previous sibling by identity and restored the original frontier.
 Each published root matched the independent TypeScript replay.
-[Restart results and source pins](https://github.com/edgepillar/zeno-phase2-experiments/blob/2aaa8efcb7928dfbf2948fca73c175c28eea46f7/research/proving/r3-smt-bench/checkpoint-reopen-results.json)
+[Restart results and source pins](https://github.com/edgepillar/zeno-phase2-experiments/blob/52f5e1567ea790f1ac83ebb9f2f338976ee9c987/research/proving/r3-smt-bench/checkpoint-reopen-results.json)
 
 The fixture covers logical publication and process restart. Release
 qualification still covers the node's derived store, interrupted
@@ -295,7 +295,7 @@ The proposed commitment also matched between both runtimes and between
 a sorted rebuild and incremental insertion. Each profile replayed all
 128 membership paths in each runtime. Rebuilding from hashed paths took
 32,032 SHA3 permutations for V1, 301 for raw compression and 429 for the
-proposal. [Projection results](https://github.com/edgepillar/zeno-phase2-experiments/blob/2aaa8efcb7928dfbf2948fca73c175c28eea46f7/research/proving/r3-smt-bench/node-projection-results.json)
+proposal. [Projection results](https://github.com/edgepillar/zeno-phase2-experiments/blob/52f5e1567ea790f1ac83ebb9f2f338976ee9c987/research/proving/r3-smt-bench/node-projection-results.json)
 
 ### Signed synthetic checkpoint
 
@@ -305,7 +305,7 @@ and agree on the reconstructed V1 root, proposed value-hashed root and
 SHA-256 of the signed message. The Go V1 reconstruction uses the pinned
 node trie. The fixture uses its own envelope format. The native signed
 activation check remains a release requirement.
-[Signed-checkpoint control](https://github.com/edgepillar/zeno-phase2-experiments/blob/2aaa8efcb7928dfbf2948fca73c175c28eea46f7/research/proving/r3-smt-bench/signed-checkpoint-native-results.json)
+[Signed-checkpoint control](https://github.com/edgepillar/zeno-phase2-experiments/blob/52f5e1567ea790f1ac83ebb9f2f338976ee9c987/research/proving/r3-smt-bench/signed-checkpoint-native-results.json)
 
 ## Release checks
 
