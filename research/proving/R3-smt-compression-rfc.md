@@ -160,9 +160,10 @@ path bit. A later TypeScript benchmark serialized the 930 member and
 930 neighbor openings in each compressed profile and folded all of
 them back to their fixture roots. Both profiles matched the byte
 counts and SHA3-256 permutations in the table. The ordered byte
-streams have separate SHA-256 fingerprints. The benchmark uses a
-local encoding. Release encoding and native Go parity for the
-serialized compressed proofs remain open.
+streams have separate SHA-256 fingerprints. Go 1.25.14 reproduced
+each compressed profile's root, byte counts and ordered member and
+neighbor proof-stream digests. The benchmark uses a local encoding.
+The release wire profile remains open.
 [Serialized compressed openings](https://github.com/edgepillar/zeno-phase2-experiments/blob/e65c52e23c0333d6f2b57073ea427f319aeb2162/research/proving/r3-smt-bench/mixed-serialized-openings-results.json)
 
 | V1 opening | Serialized bytes | SHA3-256 permutations |
@@ -174,8 +175,9 @@ The proposed member batch uses 11.1% of the V1 fold permutations.
 For neighbor absence, the proposed encoding uses 11.0% fewer bytes
 and 94.4% fewer fold permutations. Go 1.24.1 independently issued
 and verified the V1 absence proofs in the same query order. The root
-and ordered proof-stream SHA-256 matched the TypeScript run. Native
-Go parity for the serialized membership proofs remains open.
+and ordered proof-stream SHA-256 matched the TypeScript run. Go
+1.25.14 also reproduced the root and the ordered digest for all 930
+serialized V1 membership proofs. [Go results](https://github.com/edgepillar/zeno-phase2-experiments/blob/cf32c7aff7e6c6538830a437b9aae0f59eb1a6f8/research/proving/r3-smt-bench/go-wire-and-regression-results.json)
 [V1 mixed opening results](https://github.com/edgepillar/zeno-phase2-experiments/blob/0a555f823c4ba47615695db2b818269c9132b1d4/research/proving/r3-smt-bench/v1-mixed-opening-results.json) ·
 [Go absence parity](https://github.com/edgepillar/zeno-phase2-experiments/blob/2aaa8efcb7928dfbf2948fca73c175c28eea46f7/research/proving/r3-smt-bench/v1-absence-parity-results.json)
 
@@ -186,15 +188,21 @@ memory. It used the pinned SDK for V1 and the benchmark decoder for
 compressed profiles. Each median is from five samples of 930 proofs.
 Fixture generation, encoding and I/O are outside the timed workload.
 
-| Profile | Member batch, ms | Neighbor-absence batch, ms |
-| --- | ---: | ---: |
-| V1 SDK | 1,056.45 | 961.06 |
-| Raw compressed | 91.75 | 92.43 |
-| Pre-hashed compressed | 94.67 | 47.37 |
+Go 1.25.14 ran the matching encoded workloads on Darwin arm64 with
+one Go CPU and five samples per workload. Go used the pinned node
+implementation for V1 and the experimental Go decoders for both
+compressed profiles.
 
-The raw compressed neighbor batch took 1.95 times as long as
-the pre-hashed batch in this fixture. Native Go verification timing
-for these encoded proofs remains open.
+| Profile | Go member, ms | Go neighbor absence, ms | Node member, ms | Node neighbor absence, ms |
+| --- | ---: | ---: | ---: | ---: |
+| V1 | 86.43 | 84.59 | 1,056.45 | 961.06 |
+| Raw compressed | 10.45 | 8.67 | 91.75 | 92.43 |
+| Pre-hashed compressed | 9.67 | 4.54 | 94.67 | 47.37 |
+
+The raw compressed neighbor batch took 1.91 times as long as the
+pre-hashed batch in Go and 1.95 times as long in Node. Both runs measure
+host verification of prepared bytes. The release decoder and guest
+performance still require qualification. [Go timing samples](https://github.com/edgepillar/zeno-phase2-experiments/blob/cf32c7aff7e6c6538830a437b9aae0f59eb1a6f8/research/proving/r3-smt-bench/go-wire-and-regression-results.json)
 [Timing samples, runtime and source pins](https://github.com/edgepillar/zeno-phase2-experiments/blob/539aec18086b78fb66d89b828497885c848d0e10/research/proving/r3-smt-bench/mixed-wire-verification-timings.json)
 
 ## Migration before activation
