@@ -1,0 +1,40 @@
+name: SP1 Linux arm64 workspace build
+
+'on':
+  push:
+    branches:
+      - qualify/sp1-linux-arm64-workspace
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sp1-linux-arm64-workspace
+  cancel-in-progress: false
+
+jobs:
+  native:
+    name: Locked native SP1 workspace example
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 120
+    steps:
+      - name: Check out the exact qualification revision
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Build and verify the native Cargo artifact
+        id: workspace
+        run: python3 -B .github/qualification/sp1-workspace.py
+      - name: Retain exact build evidence
+        if: ${{ always() && steps.workspace.outputs.record_dir != '' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: sp1-workspace-linux-arm64-${{ github.run_attempt }}
+          path: |
+            ${{ steps.workspace.outputs.record_dir }}/receipt.json
+            ${{ steps.workspace.outputs.record_dir }}/cargo.jsonl
+            ${{ steps.workspace.outputs.record_dir }}/cargo.stderr
+            ${{ steps.workspace.outputs.record_dir }}/zeno_shortened_batch
+          if-no-files-found: error
+          retention-days: 1
