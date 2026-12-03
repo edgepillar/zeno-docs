@@ -64,7 +64,7 @@ Settlement anchors **domains**. A domain is a runtime, its STF, its input vocabu
 
 ## 5. State and proofs
 
-One SMT algorithm serves both layers, and the same vector suite pins both. The L1 state root in version-3 momentum headers commits to token balances and embedded-contract storage, including Settlement. Clients verify these entries against authenticated headers. The executor's state tree uses the same path-native core (`RootOfLeaves`, `ProveByPath`, `VerifyProofByPath`) with its own key mapping. Both layers use SHA3-256. Research item R3 considers the choice of hash.
+One SMT algorithm serves both layers, and the same vector suite pins both. The L1 momentum state root commits to all consensus state, including Settlement's storage, in every momentum header; a client proves "key K has value V at height H" against a signed header. The executor's state tree uses the same path-native core (`RootOfLeaves`, `ProveByPath`, `VerifyProofByPath`) with its own key mapping, so L1 and L2 roots and proofs come from one implementation. The hash is SHA3-256; whether it stays is research item R3.
 
 A client reads L2 state from the gateway with a proof against the batch root Settlement holds, and reads Settlement storage from a node with a proof against the momentum state root. Neither the gateway nor the node has to be trusted. Withdrawals prove against the batch's outbox root, a binary Merkle root, so Settlement needs no SMT verifier for executor state.
 
