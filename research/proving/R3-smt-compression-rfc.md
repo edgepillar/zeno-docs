@@ -205,6 +205,29 @@ host verification of prepared bytes. The release decoder and guest
 performance still require qualification. [Go timing samples](https://github.com/edgepillar/zeno-phase2-experiments/blob/52f5e1567ea790f1ac83ebb9f2f338976ee9c987/research/proving/r3-smt-bench/go-wire-and-regression-results.json)
 [Timing samples, runtime and source pins](https://github.com/edgepillar/zeno-phase2-experiments/blob/52f5e1567ea790f1ac83ebb9f2f338976ee9c987/research/proving/r3-smt-bench/mixed-wire-verification-timings.json)
 
+### Paired Linux amd64 verification
+
+Go 1.25.14 and Node.js 26.5.0 checked matching ordered proof streams
+on one Linux amd64 CPU. The medians cover five samples of 930 encoded
+openings per case. Timing includes decoding and root verification.
+Fixture generation, serialization and I/O occur outside the timed
+workload.
+
+| Profile | Go member, ms | Go neighbor absence, ms | Node member, ms | Node neighbor absence, ms |
+| --- | ---: | ---: | ---: | ---: |
+| V1 full depth | 89.233 | 80.820 | 1,784.789 | 1,606.225 |
+| Raw compressed | 8.602 | 8.587 | 166.433 | 166.459 |
+| Pre-hashed compressed | 8.811 | 4.325 | 172.452 | 88.461 |
+
+The raw compressed neighbor batch took 1.99 times as long as the
+pre-hashed batch in Go and 1.88 times as long in Node. Both compressed
+profiles carried 2,304,153 membership bytes. The pre-hashed profile
+reduced neighbor bytes from 2,333,913 to 435,221 and increased
+membership fold permutations from 27,237 to 28,167. These are host
+measurements for the experimental encoding. Guest costs and release
+wire qualification remain open.
+[Proof-stream digests and timing samples](https://github.com/edgepillar/zeno-phase2-experiments/blob/625d16df97fc936cde18a9d6358f40707f50c9df/research/proving/r3-smt-bench/paired-linux-amd64-wire-results.json) · [Paired Linux run](https://github.com/edgepillar/zeno-phase2-experiments/actions/runs/47241518625/attempts/1)
+
 ## Migration before activation
 
 The latest stable node release checked, `v0.0.10-alphanet`, and the
