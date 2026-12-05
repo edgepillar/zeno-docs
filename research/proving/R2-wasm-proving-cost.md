@@ -90,25 +90,27 @@ deployment records. V2 Settlement admission, maximum-workload
 qualification and proof generation remain open.
 [Case-level records](https://github.com/edgepillar/zeno-phase2-experiments/blob/29391b750ff94db5cb14992c2e01995fba3dcf35/research/proving/sp1-plonk/deployment-lifecycle-results.json)
 
-### Replace the embedded deployment compiler
+### Native Rust deployment compiler
 
-The V2 resumed batch `[3, 17)` used 2,627,029,679 SP1 guest clock units.
-The complete V2 batch `[0, 17)` used 2,628,812,822. The resumed
-lifecycle cost is roughly 145–668 times the 3.94–18.09 million clock
-units per successful `CallL2` in the retained call fixture. That compares
-a multi-input lifecycle batch with individual calls.
+The experimental SP1 guest validates and instruments deployment WASM in
+Rust using the E2-29 gas table. SP1 6.10.0 replayed the same six Go lifecycle
+witnesses with the archived Linux Go WASI ELF and the macOS ARM64-built
+Rust ELF. Both produced the same 540-byte claims in all six cases.
 
-For Go parity, the current guest embeds the 5,023,639-byte
-`deploy-compiler.wasm` Go WASI binary. Wasmi interprets the Go WASI
-runtime and compiler inside SP1 during deployment and upgrade validation.
-The production Phase 2 guest MUST replace this binary with a native
-Rust WASM validator and gas and stack instrumentor built with
-`wasmparser` and `wasm-encoder`. Preserve E2-29 validation and
-instrumentation parity and remeasure the same lifecycle. Target a
-greater than 100-fold reduction in compiler-path clock units and
-estimate an approximately 5 MB ELF reduction from removing the embedded
-binary. Both figures require measurement of the replacement.
-[Embedded compiler inputs](https://github.com/edgepillar/zeno-phase2-experiments/blob/dbcc26bb8dfa264a05aec00057e611e9a99221dd/SP1-GUEST.md)
+| Metric | Go WASI | Native Rust | Change |
+| --- | ---: | ---: | ---: |
+| Guest ELF size | 8,517,544 B | 4,024,768 B | 52.7% smaller |
+| V2 guest clocks, `[0, 17)` | 2,628,812,822 | 120,534,079 | 21.81× lower |
+| V2 guest clocks, `[3, 17)` | 2,627,029,679 | 118,747,547 | 22.12× lower |
+
+The compiler comparison covered the 216 WASM inputs in the pinned corpus
+and all five SDK contracts. It matched 183 compiled modules byte for byte
+and matched 38 rejections. The ten remaining corpus entries carry no WASM
+module. The Rust ELF also matched all 74 Phase 1 transition outputs.
+The earlier 100-fold clock reduction was a target. Proof generation
+remains open.
+[Measurements and fixture digests](https://github.com/edgepillar/zeno-phase2-experiments/blob/8080bf11fcdf2ee8440178b143f4972e69637dba/research/proving/sp1-plonk/default-native-guest-results.json) ·
+[Compiler parity runner](https://github.com/edgepillar/zeno-phase2-experiments/blob/8080bf11fcdf2ee8440178b143f4972e69637dba/SP1-GUEST.md#check-native-compiler-parity)
 
 ### Witness byte limits on the lifecycle
 
